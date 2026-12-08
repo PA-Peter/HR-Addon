@@ -106,7 +106,7 @@ function set_request_field_state(frm) {
 		"correction_type",
 		"existing_checkin",
 		"requested_log_type",
-		"requested_time",
+		"requested_time_of_day",
 		"reason",
 	];
 
@@ -362,6 +362,11 @@ frappe.ui.form.on(
 				);
 
 				frm.set_value(
+					"requested_time_of_day",
+					null
+				);
+
+				frm.set_value(
 					"requested_time",
 					null
 				);
@@ -371,6 +376,11 @@ frappe.ui.form.on(
 				frm.doc.correction_type ===
 				"Wrong IN/OUT Type"
 			) {
+				frm.set_value(
+					"requested_time_of_day",
+					null
+				);
+
 				frm.set_value(
 					"requested_time",
 					null

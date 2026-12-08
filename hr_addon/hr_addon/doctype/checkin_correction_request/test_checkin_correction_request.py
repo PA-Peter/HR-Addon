@@ -124,8 +124,8 @@ class TestCheckinCorrectionRequest(
                     CORRECTION_MISSING_BOOKING
                 ),
                 "requested_log_type": "OUT",
-                "requested_time": (
-                    "2026-09-23 17:00:00"
+                "requested_time_of_day": (
+                    "17:00:00"
                 ),
                 "reason": "Forgot to punch out",
             }
@@ -136,6 +136,7 @@ class TestCheckinCorrectionRequest(
         correction_type,
         checkin,
         requested_log_type=None,
+        requested_time_of_day=None,
     ):
         return frappe.get_doc(
             {
@@ -154,6 +155,9 @@ class TestCheckinCorrectionRequest(
                 ),
                 "requested_log_type": (
                     requested_log_type
+                ),
+                "requested_time_of_day": (
+                    requested_time_of_day
                 ),
                 "reason": "Correction required",
             }
@@ -610,4 +614,71 @@ class TestCheckinCorrectionRequest(
         self.assertEqual(
             request.status,
             STATUS_DRAFT,
+        )
+
+    def test_missing_booking_combines_date_and_time(
+        self,
+    ):
+        request = self._make_missing_request()
+
+        self.assertEqual(
+            str(request.requested_time_of_day),
+            "17:00:00",
+        )
+        self.assertEqual(
+            str(request.requested_time),
+            "2026-09-23 17:00:00",
+        )
+
+    def test_missing_booking_accepts_legacy_datetime(
+        self,
+    ):
+        request = frappe.get_doc(
+            {
+                "doctype": (
+                    "Checkin Correction Request"
+                ),
+                "employee": self.employee,
+                "correction_date": (
+                    "2026-09-23"
+                ),
+                "correction_type": (
+                    CORRECTION_MISSING_BOOKING
+                ),
+                "requested_log_type": "OUT",
+                "requested_time": (
+                    "2026-09-23 17:00:00"
+                ),
+                "reason": "Legacy request",
+            }
+        ).insert()
+
+        self.assertEqual(
+            str(request.requested_time_of_day),
+            "17:00:00",
+        )
+        self.assertEqual(
+            str(request.requested_time),
+            "2026-09-23 17:00:00",
+        )
+
+    def test_wrong_log_type_clears_time_fields(
+        self,
+    ):
+        checkin = self._make_checkin(
+            log_type="IN",
+        )
+
+        request = self._make_existing_request(
+            CORRECTION_WRONG_LOG_TYPE,
+            checkin,
+            requested_log_type="OUT",
+            requested_time_of_day="17:00:00",
+        )
+
+        self.assertFalse(
+            request.requested_time_of_day
+        )
+        self.assertFalse(
+            request.requested_time
         )

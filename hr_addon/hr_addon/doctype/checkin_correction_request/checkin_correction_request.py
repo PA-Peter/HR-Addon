@@ -138,11 +138,33 @@ class CheckinCorrectionRequest(Document):
                 )
             )
 
+        # Backward compatibility for requests/API calls that
+        # still provide the technical Datetime field only.
+        if (
+            not self.requested_time_of_day
+            and self.requested_time
+        ):
+            self.requested_time_of_day = get_datetime(
+                self.requested_time
+            ).time()
+
         if self.correction_type == CORRECTION_MISSING_BOOKING:
             self._validate_missing_booking()
             return
 
         self._validate_existing_checkin_request()
+
+    def _get_requested_datetime(self):
+        if (
+            not self.requested_time_of_day
+            or not self.correction_date
+        ):
+            return None
+
+        return get_datetime(
+            f"{getdate(self.correction_date)} "
+            f"{self.requested_time_of_day}"
+        )
 
     def _validate_missing_booking(self):
         if self.existing_checkin:
@@ -153,7 +175,7 @@ class CheckinCorrectionRequest(Document):
                 )
             )
 
-        if not self.requested_time:
+        if not self.requested_time_of_day:
             frappe.throw(
                 _(
                     "Requested Time is required for "
@@ -169,14 +191,17 @@ class CheckinCorrectionRequest(Document):
                 )
             )
 
-        if (
-            getdate(self.requested_time)
-            != getdate(self.correction_date)
-        ):
+        # The date is always taken from the correction date.
+        # This keeps the year calendar prefill authoritative.
+        self.requested_time = (
+            self._get_requested_datetime()
+        )
+
+        if not self.requested_time:
             frappe.throw(
                 _(
-                    "Requested Time must be on the "
-                    "Correction Date."
+                    "Requested Time is required for "
+                    "a missing booking."
                 )
             )
 
@@ -272,6 +297,7 @@ class CheckinCorrectionRequest(Document):
                 )
 
             self.requested_time = None
+            self.requested_time_of_day = None
 
         elif (
             self.correction_type
@@ -289,6 +315,7 @@ class CheckinCorrectionRequest(Document):
 
             self.requested_log_type = None
             self.requested_time = None
+            self.requested_time_of_day = None
 
     def on_trash(self):
         if self.status != STATUS_DRAFT:

@@ -1,2 +1,8 @@
+[pre_model_sync]
 hr_addon.patches.remove_employee_permanent
 hr_addon.patches.disable_obsolete_work_hour_report
+
+[post_model_sync]
+hr_addon.patches.set_checkin_correction_requested_time_of_day
+hr_addon.patches.enable_employee_document_notification_default
+hr_addon.patches.enable_notification_log_retention

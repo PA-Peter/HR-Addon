@@ -20,6 +20,7 @@
   "current_skip_auto_attendance",
   "requested_section",
   "requested_log_type",
+  "requested_time_of_day",
   "requested_time",
   "reason",
   "workflow_section",
@@ -122,9 +123,19 @@
   },
   {
    "depends_on": "eval:doc.correction_type == 'Missing Booking'",
+   "description": "Only the time of day. The date is taken from the Correction Date.",
+   "fieldname": "requested_time_of_day",
+   "fieldtype": "Time",
+   "label": "Requested Time (HH:MM)"
+  },
+  {
+   "depends_on": "eval:doc.correction_type == 'Missing Booking'",
    "fieldname": "requested_time",
    "fieldtype": "Datetime",
-   "label": "Requested Time"
+   "hidden": 1,
+   "label": "Requested Time (technical)",
+   "no_copy": 1,
+   "read_only": 1
   },
   {
    "fieldname": "reason",
@@ -198,7 +209,7 @@
   }
  ],
  "links": [],
- "modified": "2026-09-24 00:00:00.000000",
+ "modified": "2026-12-08 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "HR Addon",
  "name": "Checkin Correction Request",

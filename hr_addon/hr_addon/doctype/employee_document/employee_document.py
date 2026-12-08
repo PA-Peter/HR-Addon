@@ -7,6 +7,9 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_months, cint, getdate, now_datetime
 
+from hr_addon.hr_addon.doctype.employee_document.employee_document_notifications import (
+    notify_new_employee_document,
+)
 from hr_addon.hr_addon.doctype.employee_document.employee_document_permissions import (
     assert_document_action_access,
     has_management_access,
@@ -33,6 +36,7 @@ class EmployeeDocument(Document):
 
     def after_insert(self):
         _archive_previous_revision(self)
+        notify_new_employee_document(self)
 
     def on_trash(self):
         _validate_delete(self)

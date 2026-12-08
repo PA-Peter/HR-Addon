@@ -25,6 +25,9 @@
   "break_rules_tab",
   "minimum_qualifying_break_minutes",
   "minimum_break_rule",
+  "employee_document_notification_section",
+  "enable_employee_document_notification",
+  "enable_employee_document_email",
   "notification_section",
   "anniversary_notification_email_list",
   "enable_work_anniversaries_notification",
@@ -92,6 +95,25 @@
    "fieldname": "enabled",
    "fieldtype": "Check",
    "label": "Enabled"
+  },
+  {
+   "fieldname": "employee_document_notification_section",
+   "fieldtype": "Section Break",
+   "label": "Employee Documents"
+  },
+  {
+   "default": "1",
+   "description": "Show an in-app notification when a new employee document is provided.",
+   "fieldname": "enable_employee_document_notification",
+   "fieldtype": "Check",
+   "label": "In-App hint for new employee documents"
+  },
+  {
+   "default": "0",
+   "description": "Send a short hint without link or attachment to the employee's personal email address. Falls back to the company address.",
+   "fieldname": "enable_employee_document_email",
+   "fieldtype": "Check",
+   "label": "E-Mail hint to private address"
   },
   {
    "fieldname": "notification_section",
@@ -211,7 +233,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-03-11 12:19:23.408629",
+ "modified": "2026-12-08 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "HR Addon",
  "name": "HR Addon Settings",
