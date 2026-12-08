@@ -11,9 +11,18 @@ def execute():
     The e-mail hint remains disabled by default.
     """
 
-    if not frappe.db.has_column(
+    if not frappe.db.exists(
+        "DocType",
         "HR Addon Settings",
-        "enable_employee_document_notification",
+    ):
+        return
+
+    meta = frappe.get_meta(
+        "HR Addon Settings"
+    )
+
+    if not meta.has_field(
+        "enable_employee_document_notification"
     ):
         return
 
