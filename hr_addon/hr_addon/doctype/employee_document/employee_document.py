@@ -507,3 +507,156 @@ def auto_archive_old_employee_documents():
     return len(
         document_names
     )
+
+
+PERSONALAKTE_DOCUMENT_TYPES = {
+    "Contract": "Other",
+    "Amendment": "Other",
+    "Agreement": "Other",
+    "Time Report": "Monthly Time Report",
+    "Payroll": "Payroll Statement",
+    "Annual Statement": "Annual Statement",
+    "Other": "Other",
+}
+
+
+def _ensure_private_file(file_url):
+    file_row = frappe.db.get_value(
+        "File",
+        {"file_url": file_url},
+        ["name", "is_private"],
+        as_dict=True,
+    )
+
+    if not file_row:
+        frappe.throw(
+            _(
+                "The selected file does not exist "
+                "in Frappe."
+            )
+        )
+
+    if not cint(file_row.is_private):
+        frappe.db.set_value(
+            "File",
+            file_row.name,
+            "is_private",
+            1,
+            update_modified=False,
+        )
+
+    return file_row.name
+
+
+@frappe.whitelist()
+def create_personalakte_document(
+    employee,
+    document_title,
+    personalakte_category,
+    document_date,
+    document_file,
+    description=None,
+    period_from=None,
+    period_to=None,
+    employee_visible=1,
+    mirror_to_datev=1,
+):
+    """
+    Create a manually maintained personal file document from the
+    HR Administration upload dialog.
+
+    The employee self-service visibility and the DATEV mirror flag
+    are controlled per document.
+    """
+
+    if not has_management_access():
+        frappe.throw(
+            _(
+                "Only HR Manager or System Manager "
+                "may create personal file documents."
+            ),
+            frappe.PermissionError,
+        )
+
+    employee = (employee or "").strip()
+    document_title = (document_title or "").strip()
+    personalakte_category = (
+        personalakte_category or "Other"
+    ).strip()
+
+    if personalakte_category not in PERSONALAKTE_DOCUMENT_TYPES:
+        frappe.throw(
+            _("Invalid personal file category: {0}").format(
+                personalakte_category
+            )
+        )
+
+    if not employee or not frappe.db.exists(
+        "Employee",
+        employee,
+    ):
+        frappe.throw(
+            _("Employee {0} does not exist.").format(
+                employee
+            )
+        )
+
+    if not document_title:
+        frappe.throw(
+            _("Document Title is required.")
+        )
+
+    if not document_date:
+        frappe.throw(
+            _("Document Date is required.")
+        )
+
+    if not document_file:
+        frappe.throw(
+            _("A document file is required.")
+        )
+
+    period_from = period_from or None
+    period_to = period_to or None
+
+    if bool(period_from) != bool(period_to):
+        frappe.throw(
+            _(
+                "Period From and Period To must "
+                "either both be set or both be empty."
+            )
+        )
+
+    _ensure_private_file(document_file)
+
+    doc = frappe.get_doc(
+        {
+            "doctype": "Employee Document",
+            "employee": employee,
+            "document_title": document_title,
+            "document_type": (
+                PERSONALAKTE_DOCUMENT_TYPES[
+                    personalakte_category
+                ]
+            ),
+            "source": "Manual",
+            "document_date": document_date,
+            "period_from": period_from,
+            "period_to": period_to,
+            "document_file": document_file,
+            "description": description,
+            "employee_visible": cint(employee_visible),
+            "mirror_to_datev": cint(mirror_to_datev),
+            "personalakte_category": (
+                personalakte_category
+            ),
+        }
+    )
+
+    doc.insert(ignore_permissions=True)
+
+    return {
+        "name": doc.name,
+        "employee": doc.employee,
+        "document_title": doc.document_title,
+    }

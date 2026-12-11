@@ -34,7 +34,21 @@
   "column_break_dvlg",
   "anniversary_notification_email_recipient_role",
   "notification_x_days_before",
-  "enable_work_anniversaries_notification_for_leave_approvers"
+  "enable_work_anniversaries_notification_for_leave_approvers",
+  "datev_section",
+  "datev_environment",
+  "datev_berater_number",
+  "datev_client_number",
+  "datev_api_client_id",
+  "datev_api_client_secret",
+  "datev_payroll_reports_enabled",
+  "datev_documents_enabled",
+  "datev_eau_enabled",
+  "datev_personalakte_sync_enabled",
+  "datev_notification_recipient",
+  "datev_eau_query_from_day",
+  "datev_eau_missing_alert_days",
+  "datev_import_start_period"
  ],
  "fields": [
   {
@@ -228,12 +242,95 @@
    "fieldname": "minimum_qualifying_break_minutes",
    "fieldtype": "Int",
    "label": "Minimum Qualifying Break Minutes"
+  },
+  {
+   "fieldname": "datev_section",
+   "fieldtype": "Section Break",
+   "label": "DATEV"
+  },
+  {
+   "default": "Sandbox",
+   "description": "DATEV environment used by the import and document sync jobs.",
+   "fieldname": "datev_environment",
+   "fieldtype": "Select",
+   "label": "DATEV Environment",
+   "options": "Sandbox\nProduction"
+  },
+  {
+   "fieldname": "datev_berater_number",
+   "fieldtype": "Data",
+   "label": "DATEV Beraternummer"
+  },
+  {
+   "fieldname": "datev_client_number",
+   "fieldtype": "Data",
+   "label": "DATEV Mandantennummer"
+  },
+  {
+   "fieldname": "datev_api_client_id",
+   "fieldtype": "Data",
+   "label": "DATEV API Client-ID"
+  },
+  {
+   "fieldname": "datev_api_client_secret",
+   "fieldtype": "Password",
+   "label": "DATEV API Client-Secret"
+  },
+  {
+   "default": "0",
+   "fieldname": "datev_payroll_reports_enabled",
+   "fieldtype": "Check",
+   "label": "Enable payroll report import"
+  },
+  {
+   "default": "0",
+   "fieldname": "datev_documents_enabled",
+   "fieldtype": "Check",
+   "label": "Enable personal file document sync"
+  },
+  {
+   "default": "0",
+   "fieldname": "datev_eau_enabled",
+   "fieldtype": "Check",
+   "label": "Enable eAU requests"
+  },
+  {
+   "default": "0",
+   "fieldname": "datev_personalakte_sync_enabled",
+   "fieldtype": "Check",
+   "label": "Enable DATEV Personalakte sync"
+  },
+  {
+   "fieldname": "datev_notification_recipient",
+   "fieldtype": "Link",
+   "label": "DATEV notification recipient",
+   "options": "User"
+  },
+  {
+   "default": "4",
+   "description": "eAU requests are sent from this day after the employee reported sick to the health insurance.",
+   "fieldname": "datev_eau_query_from_day",
+   "fieldtype": "Int",
+   "label": "eAU query from day"
+  },
+  {
+   "default": "5",
+   "description": "Alert if a multi-day eAU request has no feedback after this many days.",
+   "fieldname": "datev_eau_missing_alert_days",
+   "fieldtype": "Int",
+   "label": "eAU missing feedback alert after days"
+  },
+  {
+   "description": "First payroll period to import (YYYY-MM).",
+   "fieldname": "datev_import_start_period",
+   "fieldtype": "Data",
+   "label": "DATEV import start period"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-08 12:00:00.000000",
+ "modified": "2026-12-11 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "HR Addon",
  "name": "HR Addon Settings",

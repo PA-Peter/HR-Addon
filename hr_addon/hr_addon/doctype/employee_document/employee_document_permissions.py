@@ -83,6 +83,7 @@ def get_permission_query_conditions(
     return (
         "`tabEmployee Document`.`employee` = "
         f"{frappe.db.escape(employee)}"
+        " AND `tabEmployee Document`.`employee_visible` = 1"
     )
 
 
@@ -105,6 +106,9 @@ def has_permission(
         return False
 
     if ptype not in EMPLOYEE_ALLOWED_PTYPES:
+        return False
+
+    if not doc.get("employee_visible"):
         return False
 
     return (

@@ -1,0 +1,17 @@
+{
+ "doctype": "Page",
+ "module": "HR Addon",
+ "name": "personalakte",
+ "page_name": "Personalakte",
+ "roles": [
+  {
+   "role": "HR Manager"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "standard": "Yes",
+ "system_page": 0,
+ "title": "Personalakte"
+}

@@ -185,7 +185,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Dokumente & Reports",
-   "link_count": 3,
+   "link_count": 4,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -206,6 +206,16 @@
    "link_count": 0,
    "link_to": "Employee Document",
    "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Personalakte",
+   "link_count": 0,
+   "link_to": "personalakte",
+   "link_type": "Page",
    "onboard": 0,
    "type": "Link"
   },
@@ -248,7 +258,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-10-02 10:30:00.000000",
+ "modified": "2026-12-11 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "HR Addon",
  "name": "HR Administration",

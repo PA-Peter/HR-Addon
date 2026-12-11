@@ -35,7 +35,15 @@
   "is_current_revision",
   "integration_section",
   "external_reference",
-  "last_emailed_at"
+  "last_emailed_at",
+  "personalakte_section",
+  "personalakte_category",
+  "employee_visible",
+  "mirror_to_datev",
+  "datev_sync_status",
+  "datev_document_id",
+  "datev_synced_at",
+  "datev_sync_error"
  ],
  "fields": [
   {
@@ -76,7 +84,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Document Type",
-   "options": "Monthly Time Report\nPayroll Statement\nAnnual Statement\nOther",
+   "options": "Monthly Time Report\nPayroll Statement\nAnnual Statement\nLohnsteuerbescheinigung\nJahresmeldung\nSV-Meldung\nOther",
    "reqd": 1
   },
   {
@@ -220,10 +228,63 @@
    "fieldtype": "Datetime",
    "label": "Last Emailed At",
    "read_only": 1
+  },
+  {
+   "fieldname": "personalakte_section",
+   "fieldtype": "Section Break",
+   "label": "Personalakte / DATEV"
+  },
+  {
+   "default": "Other",
+   "fieldname": "personalakte_category",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Personalakte Category",
+   "options": "Contract\nAmendment\nAgreement\nTime Report\nPayroll\nAnnual Statement\nOther"
+  },
+  {
+   "default": "1",
+   "description": "Show this document in the employee self-service.",
+   "fieldname": "employee_visible",
+   "fieldtype": "Check",
+   "label": "Visible for employee"
+  },
+  {
+   "default": "1",
+   "description": "Mirror this document to DATEV Personalakte when the DATEV sync is enabled.",
+   "fieldname": "mirror_to_datev",
+   "fieldtype": "Check",
+   "label": "Mirror to DATEV Personalakte"
+  },
+  {
+   "default": "Not Synced",
+   "fieldname": "datev_sync_status",
+   "fieldtype": "Select",
+   "label": "DATEV Sync Status",
+   "options": "Not Synced\nQueued\nSynced\nFailed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "datev_document_id",
+   "fieldtype": "Data",
+   "label": "DATEV Document ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "datev_synced_at",
+   "fieldtype": "Datetime",
+   "label": "DATEV Synced At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "datev_sync_error",
+   "fieldtype": "Small Text",
+   "label": "DATEV Sync Error",
+   "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-09-29 00:00:00.000000",
+ "modified": "2026-12-11 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "HR Addon",
  "name": "Employee Document",
