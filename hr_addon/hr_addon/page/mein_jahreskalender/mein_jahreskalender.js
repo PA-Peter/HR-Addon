@@ -69,6 +69,7 @@ frappe.pages["mein-jahreskalender"].on_page_load = function (wrapper) {
             "Rejected": "Abgelehnt",
             "Cancelled": "Storniert",
             "Canceled": "Storniert",
+            "Missing Checkin": "Stempelfehler (fehlende Buchung)",
         };
 
         return labels[value] || value || "–";
@@ -180,6 +181,10 @@ frappe.pages["mein-jahreskalender"].on_page_load = function (wrapper) {
                 background: #c46a6a;
             }
 
+            .rmcal-dot.error {
+                background: #b42318;
+            }
+
             .rmcal-months {
                 display: grid;
                 grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -281,6 +286,17 @@ frappe.pages["mein-jahreskalender"].on_page_load = function (wrapper) {
 
             .rmcal-day.negative {
                 box-shadow: inset 0 -3px 0 #c46a6a;
+            }
+
+            .rmcal-day.error {
+                background: #b42318;
+                border-color: #7a1710;
+                color: #fff;
+            }
+
+            .rmcal-day.error:hover,
+            .rmcal-day.error:focus {
+                border-color: #4a0d08;
             }
 
             .rmcal-day.today {
@@ -395,6 +411,7 @@ frappe.pages["mein-jahreskalender"].on_page_load = function (wrapper) {
                 <span><i class="rmcal-dot leave"></i>Abwesenheit</span>
                 <span><i class="rmcal-dot work"></i>Arbeitstag</span>
                 <span><i class="rmcal-dot negative"></i>Negativer Tagesdelta</span>
+                <span><i class="rmcal-dot error"></i>Stempelfehler</span>
                 <span><i class="rmcal-dot company"></i>Firmentermin</span>
             </div>
 
@@ -526,6 +543,13 @@ frappe.pages["mein-jahreskalender"].on_page_load = function (wrapper) {
                     ? "½ Feiertag"
                     : "Feiertag",
                 style: "holiday",
+            };
+        }
+
+        if (day.workday?.status === "Missing Checkin") {
+            return {
+                label: "Stempelfehler",
+                style: "error",
             };
         }
 
