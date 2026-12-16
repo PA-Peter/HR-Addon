@@ -2,10 +2,11 @@
 # For license information, please see license.txt
 
 """
-Stage 7.4a - Personal Annual Calendar.
+Stage 7.4a - Personal Annual Calendar (with HR employee selection).
 
 Read-only data source for the authenticated employee.
-No time calculations, source changes or cross-employee access.
+HR Manager / System Manager may select another active employee.
+No time calculations or source changes.
 """
 
 from datetime import date, timedelta
@@ -21,11 +22,16 @@ from hrms.utils.holiday_list import (
 )
 
 from hr_addon.hr_addon.permissions.self_service import (
+    MANAGEMENT_ROLES,
     _get_employee_for_user,
+    _has_any_role,
 )
 
 
-def _personal_employee():
+EMPLOYEE_FIELDS = ["name", "employee_name", "company"]
+
+
+def _authenticated_user():
     user = getattr(frappe.session, "user", None)
 
     if not user or user == "Guest":
@@ -34,6 +40,28 @@ def _personal_employee():
             frappe.PermissionError,
         )
 
+    return user
+
+
+def _load_employee(employee):
+    row = frappe.db.get_value(
+        "Employee",
+        employee,
+        EMPLOYEE_FIELDS,
+        as_dict=True,
+    )
+
+    if not row:
+        frappe.throw(
+            _("Employee not found."),
+            frappe.DoesNotExistError,
+        )
+
+    return row
+
+
+def _personal_employee():
+    user = _authenticated_user()
     employee = _get_employee_for_user(user)
 
     if not employee:
@@ -42,12 +70,91 @@ def _personal_employee():
             frappe.PermissionError,
         )
 
-    return frappe.db.get_value(
-        "Employee",
-        employee,
-        ["name", "employee_name", "company"],
-        as_dict=True,
-    )
+    return _load_employee(employee)
+
+
+def _resolve_employee(employee=None):
+    """
+    Resolve the requested calendar employee with explicit authorisation.
+
+    Employees may only read their own calendar. HR Manager / System Manager
+    may select any active employee (and existing employees for historical
+    views); without a selection they fall back to their own employee record.
+    """
+    user = _authenticated_user()
+    employee = str(employee or "").strip()
+
+    if _has_any_role(user, MANAGEMENT_ROLES):
+        if employee:
+            return _load_employee(employee)
+
+        own_employee = _get_employee_for_user(user)
+
+        if own_employee:
+            return _load_employee(own_employee)
+
+        frappe.throw(
+            _("Please select an employee."),
+            frappe.ValidationError,
+        )
+
+    own = _personal_employee()
+
+    if employee and employee != own.name:
+        frappe.throw(
+            _("You are not allowed to view another employee's calendar."),
+            frappe.PermissionError,
+        )
+
+    return own
+
+
+@frappe.whitelist()
+def get_calendar_context():
+    """
+    Initial page context: employee options for HR/Admin and default selection.
+
+    Normal employees only receive their own employee name and no selector.
+    """
+    user = _authenticated_user()
+
+    if _has_any_role(user, MANAGEMENT_ROLES):
+        employees = frappe.get_all(
+            "Employee",
+            filters={"status": "Active"},
+            fields=["name", "employee_name"],
+            order_by="employee_name asc",
+            limit_page_length=0,
+        )
+
+        own_employee = _get_employee_for_user(user)
+        names = {row.name for row in employees}
+
+        default_employee = (
+            own_employee
+            if own_employee in names
+            else (employees[0].name if employees else None)
+        )
+
+        return {
+            "can_select_employee": 1,
+            "employees": [
+                {
+                    "name": row.name,
+                    "employee_name": row.employee_name,
+                }
+                for row in employees
+            ],
+            "default_employee": default_employee,
+        }
+
+    employee = _personal_employee()
+
+    return {
+        "can_select_employee": 0,
+        "employees": [],
+        "default_employee": employee.name,
+    }
 
 
 def _year(value):
@@ -251,15 +358,16 @@ def _company_events(start, end):
 
 
 @frappe.whitelist()
-def get_personal_year(year=None):
+def get_personal_year(year=None, employee=None):
     """
-    Annual calendar source for the logged-in employee.
+    Annual calendar source.
 
-    Employee cannot be selected by the HTTP client.
-    Only existing source values are returned.
+    Normal employees are bound to their own Employee record. HR Manager /
+    System Manager may pass an employee selection. Only existing source
+    values are returned.
     """
 
-    employee = _personal_employee()
+    employee = _resolve_employee(employee)
 
     year = _year(
         year if year is not None else date.today().year

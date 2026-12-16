@@ -1,5 +1,6 @@
 // RieckMedia HR Addon – Stage 7.4a
-// Persönlicher Jahreskalender – ausschließlich lesende Datenanzeige.
+// Persönlicher Jahreskalender – lesende Datenanzeige mit Mitarbeiterauswahl
+// für HR Manager / System Manager.
 
 frappe.pages["mein-jahreskalender"].on_page_load = function (wrapper) {
     const page = frappe.ui.make_app_page({
@@ -13,6 +14,9 @@ frappe.pages["mein-jahreskalender"].on_page_load = function (wrapper) {
         year: new Date().getFullYear(),
         data: null,
         request: 0,
+        canSelectEmployee: false,
+        employees: [],
+        employee: null,
     };
 
     const esc = (value) => String(value ?? "").replace(
@@ -101,6 +105,33 @@ frappe.pages["mein-jahreskalender"].on_page_load = function (wrapper) {
                 align-items: center;
                 justify-content: space-between;
                 margin-bottom: 16px;
+            }
+
+            .rmcal-controls {
+                display: flex;
+                gap: 12px;
+                flex-wrap: wrap;
+                align-items: center;
+            }
+
+            .rmcal-employee-picker {
+                display: flex;
+                gap: 6px;
+                align-items: center;
+            }
+
+            .rmcal-employee-picker label {
+                margin: 0;
+                font-size: 12px;
+                color: var(--text-muted, #666);
+                white-space: nowrap;
+            }
+
+            .rmcal-employee-picker select {
+                min-width: 230px;
+                max-width: 320px;
+                height: 30px;
+                padding: 2px 8px;
             }
 
             .rmcal-buttons {
@@ -329,21 +360,30 @@ frappe.pages["mein-jahreskalender"].on_page_load = function (wrapper) {
 
         <div class="rmcal">
             <div class="rmcal-toolbar">
-                <div class="rmcal-buttons">
-                    <button class="btn btn-default btn-sm"
-                            data-rmcal-nav="-1"
-                            aria-label="Vorjahr">&#9664;</button>
+                <div class="rmcal-controls">
+                    <div class="rmcal-employee-picker"
+                         style="display: none;">
+                        <label for="rmcal-employee">Mitarbeiter</label>
+                        <select id="rmcal-employee"
+                                class="form-control input-sm rmcal-employee"></select>
+                    </div>
 
-                    <span class="rmcal-year"></span>
+                    <div class="rmcal-buttons">
+                        <button class="btn btn-default btn-sm"
+                                data-rmcal-nav="-1"
+                                aria-label="Vorjahr">&#9664;</button>
 
-                    <button class="btn btn-default btn-sm"
-                            data-rmcal-nav="1"
-                            aria-label="Folgejahr">&#9654;</button>
+                        <span class="rmcal-year"></span>
 
-                    <button class="btn btn-default btn-sm"
-                            data-rmcal-refresh="1">
-                        Aktualisieren
-                    </button>
+                        <button class="btn btn-default btn-sm"
+                                data-rmcal-nav="1"
+                                aria-label="Folgejahr">&#9654;</button>
+
+                        <button class="btn btn-default btn-sm"
+                                data-rmcal-refresh="1">
+                            Aktualisieren
+                        </button>
+                    </div>
                 </div>
 
                 <span class="rmcal-status"
@@ -872,10 +912,14 @@ frappe.pages["mein-jahreskalender"].on_page_load = function (wrapper) {
 
                 dialog.hide();
 
+                const selectedEmployee =
+                    state.data?.employee?.name || undefined;
+
                 if (action === "leave") {
                     frappe.new_doc(
                         "Leave Application",
                         {
+                            employee: selectedEmployee,
                             from_date: date,
                             to_date: date,
                         }
@@ -884,6 +928,7 @@ frappe.pages["mein-jahreskalender"].on_page_load = function (wrapper) {
                     frappe.new_doc(
                         "Checkin Correction Request",
                         {
+                            employee: selectedEmployee,
                             correction_date: date,
                         }
                     );
@@ -898,8 +943,61 @@ frappe.pages["mein-jahreskalender"].on_page_load = function (wrapper) {
         );
     }
 
+    async function loadContext() {
+        try {
+            const response = await frappe.call({
+                method:
+                    "hr_addon.hr_addon.annual_calendar.get_calendar_context",
+            });
+
+            const context = response.message || {};
+
+            state.canSelectEmployee =
+                Boolean(Number(context.can_select_employee));
+
+            state.employees = context.employees || [];
+            state.employee = context.default_employee || null;
+
+            if (state.canSelectEmployee && state.employees.length) {
+                const select = root.find(".rmcal-employee");
+
+                select.html(
+                    state.employees.map((employee) => `
+                        <option value="${esc(employee.name)}">
+                            ${esc(employee.employee_name)}
+                        </option>
+                    `).join("")
+                );
+
+                if (state.employee) {
+                    select.val(state.employee);
+                } else {
+                    state.employee = state.employees[0].name;
+                    select.val(state.employee);
+                }
+
+                root.find(".rmcal-employee-picker").show();
+            }
+        } catch (error) {
+            console.error(
+                "RieckMedia Jahreskalender Kontext:",
+                error
+            );
+
+            throw error;
+        }
+    }
+
     async function loadYear() {
         if (state.year < 2000 || state.year > 2100) {
+            return;
+        }
+
+        if (state.canSelectEmployee && !state.employee) {
+            root.find(".rmcal-status").text(
+                "Kein aktiver Mitarbeiter auswählbar."
+            );
+            root.find(".rmcal-months").empty();
             return;
         }
 
@@ -909,12 +1007,18 @@ frappe.pages["mein-jahreskalender"].on_page_load = function (wrapper) {
         root.find(".rmcal-status").text("Lade Kalender …");
 
         try {
+            const requestArgs = {
+                year: state.year,
+            };
+
+            if (state.canSelectEmployee && state.employee) {
+                requestArgs.employee = state.employee;
+            }
+
             const response = await frappe.call({
                 method:
                     "hr_addon.hr_addon.annual_calendar.get_personal_year",
-                args: {
-                    year: state.year,
-                },
+                args: requestArgs,
             });
 
             if (request !== state.request) {
@@ -969,6 +1073,15 @@ frappe.pages["mein-jahreskalender"].on_page_load = function (wrapper) {
     );
 
     root.on(
+        "change",
+        ".rmcal-employee",
+        function () {
+            state.employee = this.value || null;
+            loadYear();
+        }
+    );
+
+    root.on(
         "click",
         "[data-rmcal-date]",
         function () {
@@ -978,5 +1091,16 @@ frappe.pages["mein-jahreskalender"].on_page_load = function (wrapper) {
         }
     );
 
-    loadYear();
+    loadContext()
+        .then(loadYear)
+        .catch(function (error) {
+            root.find(".rmcal-status").text(
+                "Kalenderdaten konnten nicht geladen werden."
+            );
+
+            console.error(
+                "RieckMedia Jahreskalender:",
+                error
+            );
+        });
 };

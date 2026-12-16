@@ -101,9 +101,19 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Zeit & Korrekturen",
-   "link_count": 4,
+   "link_count": 5,
    "onboard": 0,
    "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Jahreskalender",
+   "link_count": 0,
+   "link_to": "mein-jahreskalender",
+   "link_type": "Page",
+   "onboard": 0,
+   "type": "Link"
   },
   {
    "hidden": 0,
@@ -185,7 +195,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Dokumente & Reports",
-   "link_count": 4,
+   "link_count": 5,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -231,6 +241,16 @@
   },
   {
    "hidden": 0,
+   "is_query_report": 1,
+   "label": "Jahresurlaubsübersicht",
+   "link_count": 0,
+   "link_to": "Jahresurlaubsübersicht",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
    "is_query_report": 0,
    "label": "Einstellungen",
    "link_count": 2,
@@ -258,7 +278,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-11 12:00:00.000000",
+ "modified": "2026-12-16 10:30:00.000000",
  "modified_by": "Administrator",
  "module": "HR Addon",
  "name": "HR Administration",
