@@ -120,15 +120,19 @@ class CheckinCorrectionRequest(Document):
             self.reason or ""
         ).strip()
 
-        if not reason:
+        if (
+            self.correction_type
+            == CORRECTION_MISSING_BOOKING
+            and not reason
+        ):
             frappe.throw(
                 _(
                     "Reason is required for a "
-                    "Checkin Correction Request."
+                    "missing booking."
                 )
             )
 
-        self.reason = reason
+        self.reason = reason or None
 
     def _validate_correction(self):
         if self.correction_type not in CORRECTION_TYPES:

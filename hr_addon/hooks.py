@@ -124,6 +124,11 @@ doc_events = {
 			"hr_addon.hr_addon.permissions."
 			"self_service."
 			"block_employee_direct_checkin_creation"
+		),
+		"validate": (
+			"hr_addon.hr_addon."
+			"checkin_label."
+			"set_checkin_label"
 		)
 	},
 	"Leave Application": {

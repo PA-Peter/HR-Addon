@@ -386,6 +386,8 @@ frappe.ui.form.on(
 					null
 				);
 			}
+
+			frm.refresh_field("reason");
 		},
 	}
 );

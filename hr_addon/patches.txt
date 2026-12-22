@@ -9,3 +9,4 @@ hr_addon.patches.enable_notification_log_retention
 hr_addon.patches.ensure_datev_employee_fields
 hr_addon.patches.set_datev_defaults
 hr_addon.patches.set_employee_document_visibility_default
+hr_addon.patches.ensure_employee_checkin_label

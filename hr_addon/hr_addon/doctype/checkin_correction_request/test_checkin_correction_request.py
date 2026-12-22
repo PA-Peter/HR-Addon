@@ -137,6 +137,7 @@ class TestCheckinCorrectionRequest(
         checkin,
         requested_log_type=None,
         requested_time_of_day=None,
+        reason="Correction required",
     ):
         return frappe.get_doc(
             {
@@ -159,7 +160,7 @@ class TestCheckinCorrectionRequest(
                 "requested_time_of_day": (
                     requested_time_of_day
                 ),
-                "reason": "Correction required",
+                "reason": reason,
             }
         ).insert()
 
@@ -681,4 +682,64 @@ class TestCheckinCorrectionRequest(
         )
         self.assertFalse(
             request.requested_time
+        )
+
+    def test_missing_booking_requires_reason(
+        self,
+    ):
+        with self.assertRaises(
+            frappe.ValidationError
+        ):
+            frappe.get_doc(
+                {
+                    "doctype": (
+                        "Checkin Correction Request"
+                    ),
+                    "employee": self.employee,
+                    "correction_date": (
+                        "2026-09-23"
+                    ),
+                    "correction_type": (
+                        CORRECTION_MISSING_BOOKING
+                    ),
+                    "requested_log_type": "OUT",
+                    "requested_time_of_day": (
+                        "17:00:00"
+                    ),
+                }
+            ).insert()
+
+    def test_wrong_log_type_allows_empty_reason(
+        self,
+    ):
+        checkin = self._make_checkin(
+            log_type="IN",
+        )
+
+        request = self._make_existing_request(
+            CORRECTION_WRONG_LOG_TYPE,
+            checkin,
+            requested_log_type="OUT",
+            reason=None,
+        )
+
+        self.assertFalse(
+            request.reason
+        )
+
+    def test_extra_booking_allows_empty_reason(
+        self,
+    ):
+        checkin = self._make_checkin(
+            log_type="IN",
+        )
+
+        request = self._make_existing_request(
+            CORRECTION_EXTRA_BOOKING,
+            checkin,
+            reason=None,
+        )
+
+        self.assertFalse(
+            request.reason
         )
