@@ -434,14 +434,36 @@ def _add_imported_calendar_events(calendar, first, last):
 
         known_uids.add(uid)
 
-        if (
-            not isinstance(start, date)
-            or isinstance(start, datetime)
-            or not isinstance(end, date)
-            or isinstance(end, datetime)
-            or end != start + timedelta(days=1)
-        ):
-            raise ValueError("Imported event must be all-day")
+        all_day = (
+            isinstance(start, date)
+            and not isinstance(start, datetime)
+        )
+        timed = (
+            isinstance(start, datetime)
+            and isinstance(end, datetime)
+        )
+
+        if all_day:
+            if (
+                not isinstance(end, date)
+                or isinstance(end, datetime)
+                or end != start + timedelta(days=1)
+            ):
+                raise ValueError("Imported event must be all-day")
+            event_start = start
+        elif timed:
+            if (
+                start.tzinfo is None
+                or start.utcoffset() is None
+                or end.tzinfo is None
+                or end.utcoffset() is None
+                or end <= start
+                or end - start > timedelta(days=1)
+            ):
+                raise ValueError("Invalid imported timed event")
+            event_start = start.astimezone(LOCAL_TZ).date()
+        else:
+            raise ValueError("Invalid imported event dates")
 
         if str(event.get("TRANSP", "")).upper() != "TRANSPARENT":
             raise ValueError("Imported event must be non-blocking")
@@ -470,7 +492,7 @@ def _add_imported_calendar_events(calendar, first, last):
         ):
             raise ValueError("Invalid imported calendar alarm")
 
-        if first <= start <= last:
+        if first <= event_start <= last:
             # Preserve UID, event properties and existing VALARM.
             calendar.add_component(event)
             count += 1
